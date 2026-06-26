@@ -1,0 +1,12 @@
+{
+  "version": 2,
+  "dgSpecHash": "dmkbb56h9HQ=",
+  "success": true,
+  "projectFilePath": "C:\\Kizuri Solutions Assigments\\vikela-scholar-app-v2-project\\vikela-scholar-app-v2\\backend-api\\backend-api.csproj",
+  "expectedPackageFiles": [
+    "C:\\Users\\azang\\.nuget\\packages\\microsoft.aspnetcore.openapi\\10.0.6\\microsoft.aspnetcore.openapi.10.0.6.nupkg.sha512",
+    "C:\\Users\\azang\\.nuget\\packages\\microsoft.openapi\\2.0.0\\microsoft.openapi.2.0.0.nupkg.sha512",
+    "C:\\Users\\azang\\.nuget\\packages\\scalar.aspnetcore\\2.14.14\\scalar.aspnetcore.2.14.14.nupkg.sha512"
+  ],
+  "logs": []
+}
