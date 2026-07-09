@@ -28,6 +28,38 @@ export default function ParentApp() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
 
+  // --- REGISTRATION STATE ---
+  // Parent Details
+  const [parentFirstName, setParentFirstName] = useState('');
+  const [parentLastName, setParentLastName] = useState('');
+  const [parentDob, setParentDob] = useState('');
+  const [idType, setIdType] = useState<'ID' | 'Passport'>('ID');
+  const [idNumber, setIdNumber] = useState('');
+  const [passportNumber, setPassportNumber] = useState('');
+  const [parentEmail, setParentEmail] = useState('');
+  const [parentEmailConfirm, setParentEmailConfirm] = useState('');
+  const [parentPhone, setParentPhone] = useState('');
+  const [parentAddress, setParentAddress] = useState('');
+  const [parentRelationship, setParentRelationship] = useState<'Mother' | 'Father' | 'Other'>('Mother');
+  const [parentRelationshipOther, setParentRelationshipOther] = useState('');
+
+  // Emergency Contact
+  const [emergencyName, setEmergencyName] = useState('');
+  const [emergencyPhone, setEmergencyPhone] = useState('');
+  const [emergencyRelationship, setEmergencyRelationship] = useState('');
+  const [emergencyEmail, setEmergencyEmail] = useState('');
+  const [emergencyEmailConfirm, setEmergencyEmailConfirm] = useState('');
+  const [emergencyAddress, setEmergencyAddress] = useState('');
+
+  // Child Information
+  const [childFirstName, setChildFirstName] = useState('');
+  const [childLastName, setChildLastName] = useState('');
+  const [childDob, setChildDob] = useState('');
+  const [childGender, setChildGender] = useState<'Male' | 'Female' | 'Other'>('Male');
+  const [childAge, setChildAge] = useState('');
+  const [childSchool, setChildSchool] = useState('');
+  const [childGrade, setChildGrade] = useState('');
+
   // --- DASHBOARD STATE ---
   const [loading, setLoading] = useState(true);
   const [tripStatus, setTripStatus] = useState('pending');
@@ -48,6 +80,18 @@ export default function ParentApp() {
     { id: '3', route: 'Afternoon Home Drop-off', date: '2 days ago', time: '15:51', status: 'Safely Delivered' },
   ]);
 
+  // --- HELPER: AUTO-FORMAT DATE OF BIRTH ---
+  const handleDateFormatting = (text: string, setter: React.Dispatch<React.SetStateAction<string>>) => {
+    const cleaned = text.replace(/\D/g, '');
+    let formatted = cleaned;
+    if (cleaned.length > 6) {
+      formatted = `${cleaned.slice(0, 4)}/${cleaned.slice(4, 6)}/${cleaned.slice(6, 8)}`;
+    } else if (cleaned.length > 4) {
+      formatted = `${cleaned.slice(0, 4)}/${cleaned.slice(4, 6)}`;
+    }
+    setter(formatted);
+  };
+
   // --- AUTHENTICATION LOGIC ---
   const handleLogin = () => {
     if (!email || !password) {
@@ -62,6 +106,16 @@ export default function ParentApp() {
   };
 
   const handleSignUpSubmit = () => {
+    // Basic validation example
+    if (parentEmail !== parentEmailConfirm) {
+      Alert.alert("Email Mismatch", "Your parent email addresses do not match.");
+      return;
+    }
+    if (emergencyEmail && emergencyEmail !== emergencyEmailConfirm) {
+      Alert.alert("Email Mismatch", "The emergency contact email addresses do not match.");
+      return;
+    }
+
     Alert.alert("Registration Complete", "Your account and child's profile have been created successfully.");
     setIsLoginMode(true);
   };
@@ -70,8 +124,6 @@ export default function ParentApp() {
   const fetchLiveStatus = async () => {
     try {
       setLoading(true);
-      
-      // 1. Fetch overall trip status
       const tripRes = await fetch(`${API_BASE_URL}/trips`);
       const trips = await tripRes.json();
       const currentTrip = trips.find((t: any) => t.id === TRIP_ID);
@@ -79,7 +131,6 @@ export default function ParentApp() {
         setTripStatus(currentTrip.status);
       }
 
-      // 2. Fetch specific scholar's status and name
       const scholarsRes = await fetch(`${API_BASE_URL}/trips/${TRIP_ID}/scholars`);
       const scholars = await scholarsRes.json();
       const currentScholar = scholars.find((s: any) => s.learners.id === SCHOLAR_ID);
@@ -98,11 +149,8 @@ export default function ParentApp() {
     }
   };
 
-  // Only fetch live data if the parent is logged in
   useEffect(() => {
-    if (isLoggedIn) {
-      fetchLiveStatus();
-    }
+    if (isLoggedIn) fetchLiveStatus();
   }, [isLoggedIn]);
 
   // ==========================================
@@ -150,38 +198,105 @@ export default function ParentApp() {
       <Text style={styles.headerTitle}>Parent Registration</Text>
       <Text style={styles.subHeader}>Set up your account and register your child.</Text>
 
+      {/* --- SECTION: YOUR DETAILS --- */}
       <Text style={styles.sectionTitle}>Your Details</Text>
       <View style={styles.row}>
-        <TextInput style={[styles.input, { flex: 1, marginRight: 8 }]} placeholder="First Name(s)" placeholderTextColor="#757575" />
-        <TextInput style={[styles.input, { flex: 1, marginLeft: 8 }]} placeholder="Surname" placeholderTextColor="#757575" />
-      </View>
-      <TextInput style={styles.input} placeholder="Email Address" placeholderTextColor="#757575" keyboardType="email-address" autoCapitalize="none" />
-      <TextInput style={styles.input} placeholder="Phone Number" placeholderTextColor="#757575" keyboardType="phone-pad" />
-      <TextInput style={styles.input} placeholder="Home Address" placeholderTextColor="#757575" multiline />
-
-      <View style={styles.divider} />
-
-      <Text style={styles.sectionTitle}>Alternate Emergency Contact</Text>
-      <TextInput style={styles.input} placeholder="Full Name" placeholderTextColor="#757575" />
-      <View style={styles.row}>
-        <TextInput style={[styles.input, { flex: 1, marginRight: 8 }]} placeholder="Phone Number" placeholderTextColor="#757575" keyboardType="phone-pad" />
-        <TextInput style={[styles.input, { flex: 1, marginLeft: 8 }]} placeholder="Relationship" placeholderTextColor="#757575" />
-      </View>
-
-      <View style={styles.divider} />
-
-      <Text style={styles.sectionTitle}>Child Information</Text>
-      <View style={styles.row}>
-        <TextInput style={[styles.input, { flex: 1, marginRight: 8 }]} placeholder="First Name" placeholderTextColor="#757575" />
-        <TextInput style={[styles.input, { flex: 1, marginLeft: 8 }]} placeholder="Surname" placeholderTextColor="#757575" />
+        <TextInput style={[styles.input, { flex: 1, marginRight: 8 }]} placeholder="First Name(s)" placeholderTextColor="#757575" value={parentFirstName} onChangeText={setParentFirstName} />
+        <TextInput style={[styles.input, { flex: 1, marginLeft: 8 }]} placeholder="Surname" placeholderTextColor="#757575" value={parentLastName} onChangeText={setParentLastName} />
       </View>
       
-      <View style={styles.row}>
-        <TextInput style={[styles.input, { flex: 1, marginRight: 8 }]} placeholder="Gender" placeholderTextColor="#757575" />
-        <TextInput style={[styles.input, { flex: 1, marginLeft: 8 }]} placeholder="Age" placeholderTextColor="#757575" keyboardType="numeric" />
+      <TextInput style={styles.input} placeholder="Date of Birth (YYYY/MM/DD)" placeholderTextColor="#757575" keyboardType="numeric" maxLength={10} value={parentDob} onChangeText={(text) => handleDateFormatting(text, setParentDob)} />
+
+      <View style={styles.toggleContainer}>
+        <TouchableOpacity style={[styles.toggleButton, idType === 'ID' && styles.toggleActive]} onPress={() => setIdType('ID')}>
+          <Text style={[styles.toggleText, idType === 'ID' && styles.toggleTextActive]}>ID Document</Text>
+        </TouchableOpacity>
+        <TouchableOpacity style={[styles.toggleButton, idType === 'Passport' && styles.toggleActive]} onPress={() => setIdType('Passport')}>
+          <Text style={[styles.toggleText, idType === 'Passport' && styles.toggleTextActive]}>Passport</Text>
+        </TouchableOpacity>
       </View>
-      <TextInput style={styles.input} placeholder="School Attending" placeholderTextColor="#757575" />
-      <TextInput style={styles.input} placeholder="Grade" placeholderTextColor="#757575" />
+
+      {idType === 'ID' ? (
+        <TextInput style={styles.input} placeholder="13-Digit ID Number" placeholderTextColor="#757575" keyboardType="numeric" maxLength={13} value={idNumber} onChangeText={setIdNumber} />
+      ) : (
+        <TextInput style={styles.input} placeholder="Passport Number" placeholderTextColor="#757575" autoCapitalize="characters" value={passportNumber} onChangeText={setPassportNumber} />
+      )}
+
+      <TextInput style={styles.input} placeholder="Email Address" placeholderTextColor="#757575" keyboardType="email-address" autoCapitalize="none" value={parentEmail} onChangeText={setParentEmail} />
+      <TextInput style={styles.input} placeholder="Confirm Email Address" placeholderTextColor="#757575" keyboardType="email-address" autoCapitalize="none" value={parentEmailConfirm} onChangeText={setParentEmailConfirm} />
+      
+      <TextInput style={styles.input} placeholder="Phone Number" placeholderTextColor="#757575" keyboardType="phone-pad" value={parentPhone} onChangeText={setParentPhone} />
+      <TextInput style={styles.input} placeholder="Home Address" placeholderTextColor="#757575" multiline value={parentAddress} onChangeText={setParentAddress} />
+
+      {/* Relationship Selection */}
+      <Text style={styles.inputLabel}>Relationship to Child</Text>
+      <View style={styles.toggleContainer}>
+        <TouchableOpacity style={[styles.toggleButton, parentRelationship === 'Mother' && styles.toggleActive]} onPress={() => setParentRelationship('Mother')}>
+          <Text style={[styles.toggleText, parentRelationship === 'Mother' && styles.toggleTextActive]}>Mother</Text>
+        </TouchableOpacity>
+        <TouchableOpacity style={[styles.toggleButton, parentRelationship === 'Father' && styles.toggleActive]} onPress={() => setParentRelationship('Father')}>
+          <Text style={[styles.toggleText, parentRelationship === 'Father' && styles.toggleTextActive]}>Father</Text>
+        </TouchableOpacity>
+        <TouchableOpacity style={[styles.toggleButton, parentRelationship === 'Other' && styles.toggleActive]} onPress={() => setParentRelationship('Other')}>
+          <Text style={[styles.toggleText, parentRelationship === 'Other' && styles.toggleTextActive]}>Other</Text>
+        </TouchableOpacity>
+      </View>
+
+      {/* Conditional Other Input */}
+      {parentRelationship === 'Other' && (
+        <TextInput 
+          style={styles.input} 
+          placeholder="Please specify relationship" 
+          placeholderTextColor="#757575" 
+          value={parentRelationshipOther} 
+          onChangeText={setParentRelationshipOther} 
+        />
+      )}
+
+      <View style={styles.divider} />
+
+      {/* --- SECTION: ALTERNATE EMERGENCY CONTACT --- */}
+      <Text style={styles.sectionTitle}>Alternate Emergency Contact</Text>
+      <TextInput style={styles.input} placeholder="Full Name" placeholderTextColor="#757575" value={emergencyName} onChangeText={setEmergencyName} />
+      <View style={styles.row}>
+        <TextInput style={[styles.input, { flex: 1, marginRight: 8 }]} placeholder="Phone Number" placeholderTextColor="#757575" keyboardType="phone-pad" value={emergencyPhone} onChangeText={setEmergencyPhone} />
+        <TextInput style={[styles.input, { flex: 1, marginLeft: 8 }]} placeholder="Relationship" placeholderTextColor="#757575" value={emergencyRelationship} onChangeText={setEmergencyRelationship} />
+      </View>
+      <TextInput style={styles.input} placeholder="Email Address" placeholderTextColor="#757575" keyboardType="email-address" autoCapitalize="none" value={emergencyEmail} onChangeText={setEmergencyEmail} />
+      <TextInput style={styles.input} placeholder="Confirm Email Address" placeholderTextColor="#757575" keyboardType="email-address" autoCapitalize="none" value={emergencyEmailConfirm} onChangeText={setEmergencyEmailConfirm} />
+      <TextInput style={styles.input} placeholder="Home Address" placeholderTextColor="#757575" multiline value={emergencyAddress} onChangeText={setEmergencyAddress} />
+
+      <View style={styles.divider} />
+
+      {/* --- SECTION: CHILD INFORMATION --- */}
+      <Text style={styles.sectionTitle}>Child Information</Text>
+      <View style={styles.row}>
+        <TextInput style={[styles.input, { flex: 1, marginRight: 8 }]} placeholder="First Name" placeholderTextColor="#757575" value={childFirstName} onChangeText={setChildFirstName} />
+        <TextInput style={[styles.input, { flex: 1, marginLeft: 8 }]} placeholder="Surname" placeholderTextColor="#757575" value={childLastName} onChangeText={setChildLastName} />
+      </View>
+      
+      <TextInput style={styles.input} placeholder="Date of Birth (YYYY/MM/DD)" placeholderTextColor="#757575" keyboardType="numeric" maxLength={10} value={childDob} onChangeText={(text) => handleDateFormatting(text, setChildDob)} />
+
+      {/* Gender Selection */}
+      <Text style={styles.inputLabel}>Gender</Text>
+      <View style={styles.toggleContainer}>
+        <TouchableOpacity style={[styles.toggleButton, childGender === 'Male' && styles.toggleActive]} onPress={() => setChildGender('Male')}>
+          <Text style={[styles.toggleText, childGender === 'Male' && styles.toggleTextActive]}>Male</Text>
+        </TouchableOpacity>
+        <TouchableOpacity style={[styles.toggleButton, childGender === 'Female' && styles.toggleActive]} onPress={() => setChildGender('Female')}>
+          <Text style={[styles.toggleText, childGender === 'Female' && styles.toggleTextActive]}>Female</Text>
+        </TouchableOpacity>
+        <TouchableOpacity style={[styles.toggleButton, childGender === 'Other' && styles.toggleActive]} onPress={() => setChildGender('Other')}>
+          <Text style={[styles.toggleText, childGender === 'Other' && styles.toggleTextActive]}>Other</Text>
+        </TouchableOpacity>
+      </View>
+
+      <View style={styles.row}>
+        <TextInput style={[styles.input, { flex: 1, marginRight: 8 }]} placeholder="Age" placeholderTextColor="#757575" keyboardType="numeric" value={childAge} onChangeText={setChildAge} />
+        <TextInput style={[styles.input, { flex: 1, marginLeft: 8 }]} placeholder="Grade" placeholderTextColor="#757575" value={childGrade} onChangeText={setChildGrade} />
+      </View>
+      
+      <TextInput style={styles.input} placeholder="School Attending" placeholderTextColor="#757575" value={childSchool} onChangeText={setChildSchool} />
 
       <TouchableOpacity style={styles.primaryButton} onPress={handleSignUpSubmit}>
         <Text style={styles.primaryButtonText}>Submit Registration</Text>
@@ -205,82 +320,52 @@ export default function ParentApp() {
         </TouchableOpacity>
       </View>
 
-      {/* Emergency Shortcut Banner */}
-      <TouchableOpacity 
-        style={styles.emergencyBanner}
-        onPress={() => router.push('/emergency')}
-      >
+      <TouchableOpacity style={styles.emergencyBanner} onPress={() => router.push('/emergency')}>
         <Text style={styles.emergencyBannerText}>Emergency Contact Center</Text>
         <Text style={styles.emergencyBannerArrow}>→</Text>
       </TouchableOpacity>
 
-      {/* 👧 SECTION 1: Student Tracking Status */}
       <View style={styles.card}>
         <Text style={styles.cardTitle}>Student Status</Text>
         <Text style={styles.label}>Child Name</Text>
         <Text style={styles.value}>{scholarName}</Text>
         
         <Text style={styles.label}>Current Status</Text>
-        <View style={[
-          styles.statusBadge,
-          scholarStatus === 'Boarded' ? styles.badgeBoarded : 
-          scholarStatus === 'Dropped Off' ? styles.badgeComplete : 
-          styles.badgePending
-        ]}>
-          <Text style={[
-            styles.statusText,
-            scholarStatus === 'Boarded' ? styles.statusTextLight : 
-            styles.statusTextDark
-          ]}>
-            {scholarStatus === 'Boarded' ? 'EN ROUTE' : 
-             scholarStatus === 'Dropped Off' ? 'SAFELY DROPPED OFF' : 
-             'PENDING PICKUP'}
+        <View style={[styles.statusBadge, scholarStatus === 'Boarded' ? styles.badgeBoarded : scholarStatus === 'Dropped Off' ? styles.badgeComplete : styles.badgePending]}>
+          <Text style={[styles.statusText, scholarStatus === 'Boarded' ? styles.statusTextLight : styles.statusTextDark]}>
+            {scholarStatus === 'Boarded' ? 'EN ROUTE' : scholarStatus === 'Dropped Off' ? 'SAFELY DROPPED OFF' : 'PENDING PICKUP'}
           </Text>
         </View>
       </View>
 
-      {/* 🚍 SECTION 2: Trip & Route Status */}
       <View style={styles.card}>
         <Text style={styles.cardTitle}>Journey Overview</Text>
         <Text style={styles.label}>Route Reference</Text>
         <Text style={styles.value}>Morning School Run #{TRIP_ID.split('-')[0].toUpperCase()}</Text>
-        
         <Text style={styles.label}>Fleet Journey State</Text>
-        <Text style={styles.valueTextBold}>
-          {tripStatus.toUpperCase()}
-        </Text>
+        <Text style={styles.valueTextBold}>{tripStatus.toUpperCase()}</Text>
       </View>
 
-      {/* 🪪 SECTION 3: Conditional Driver Profile Card */}
       {tripStatus === 'pending' ? (
         <View style={[styles.card, styles.lockedCard]}>
           <Text style={styles.cardTitle}>Assigned Driver & Vehicle</Text>
-          <Text style={styles.lockedText}>
-            Driver profiles and contact details unlock when the active transit route begins.
-          </Text>
+          <Text style={styles.lockedText}>Driver profiles and contact details unlock when the active transit route begins.</Text>
         </View>
       ) : (
         <View style={styles.card}>
           <Text style={styles.cardTitle}>Assigned Driver & Vehicle</Text>
-          
           <View style={styles.profileRow}>
             <View style={styles.profileColumn}>
               <Text style={styles.label}>Driver Name</Text>
               <Text style={styles.value}>{driverInfo.name}</Text>
             </View>
-            <TouchableOpacity 
-              style={styles.callButton}
-              onPress={() => window.alert(`Dialing driver: ${driverInfo.phone}`)}
-            >
+            <TouchableOpacity style={styles.callButton} onPress={() => window.alert(`Dialing driver: ${driverInfo.phone}`)}>
               <Text style={styles.callButtonText}>Call</Text>
             </TouchableOpacity>
           </View>
-
           <View style={styles.divider} />
-
           <Text style={styles.label}>Assigned Vehicle</Text>
           <Text style={styles.value}>{driverInfo.vehicleColor} {driverInfo.vehicleModel}</Text>
-
           <Text style={styles.label}>License Plate</Text>
           <View style={styles.plateContainer}>
             <Text style={styles.plateText}>{driverInfo.licensePlate}</Text>
@@ -288,7 +373,6 @@ export default function ParentApp() {
         </View>
       )}
 
-      {/* 🕒 SECTION 4: Recent Trip History */}
       <View style={styles.card}>
         <Text style={styles.cardTitle}>Recent Trip History</Text>
         {tripHistory.map((item) => (
@@ -305,31 +389,20 @@ export default function ParentApp() {
       </View>
 
       <TouchableOpacity style={styles.primaryButton} onPress={fetchLiveStatus}>
-        {loading ? (
-          <ActivityIndicator color="#fff" />
-        ) : (
-          <Text style={styles.primaryButtonText}>Refresh Live Status</Text>
-        )}
+        {loading ? <ActivityIndicator color="#fff" /> : <Text style={styles.primaryButtonText}>Refresh Live Status</Text>}
       </TouchableOpacity>
     </View>
   );
 
-  // ==========================================
-  // MAIN RENDER
-  // ==========================================
   return (
     <SafeAreaView style={styles.safeArea}>
-      <KeyboardAvoidingView 
-        style={{ flex: 1 }} 
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-      >
+      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView contentContainerStyle={styles.scrollContainer} showsVerticalScrollIndicator={false}>
           {!isLoggedIn && (
             <View style={styles.logoContainer}>
               <Text style={styles.logoText}>Vikela Scholar</Text>
             </View>
           )}
-          
           {isLoggedIn ? renderDashboard() : (isLoginMode ? renderLogin() : renderSignUp())}
         </ScrollView>
       </KeyboardAvoidingView>
@@ -337,9 +410,6 @@ export default function ParentApp() {
   );
 }
 
-// ==========================================
-// UBER-STYLE STYLESHEET
-// ==========================================
 const styles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: '#FFFFFF' },
   scrollContainer: { flexGrow: 1, paddingHorizontal: 24, paddingBottom: 40 },
@@ -353,6 +423,7 @@ const styles = StyleSheet.create({
   sectionTitle: { fontSize: 18, fontWeight: '600', color: '#000000', marginTop: 10, marginBottom: 16 },
   row: { flexDirection: 'row', justifyContent: 'space-between' },
   input: { backgroundColor: '#EEEEEE', borderRadius: 8, paddingVertical: 16, paddingHorizontal: 16, fontSize: 16, color: '#000000', marginBottom: 16 },
+  inputLabel: { fontSize: 14, color: '#545454', marginBottom: 8, fontWeight: '500' },
   divider: { height: 1, backgroundColor: '#E2E2E2', marginVertical: 16 },
   primaryButton: { backgroundColor: '#000000', borderRadius: 8, paddingVertical: 18, alignItems: 'center', marginTop: 24, marginBottom: 16 },
   primaryButtonText: { color: '#FFFFFF', fontSize: 18, fontWeight: '600' },
@@ -360,22 +431,26 @@ const styles = StyleSheet.create({
   switchModeText: { fontSize: 15, color: '#545454' },
   switchModeLink: { color: '#000000', fontWeight: '600', textDecorationLine: 'underline' },
   
-  // --- DASHBOARD STYLES (Minimalist) ---
+  // --- TOGGLE STYLES (ID/Passport, Relationship, Gender) ---
+  toggleContainer: { flexDirection: 'row', backgroundColor: '#EEEEEE', borderRadius: 8, padding: 4, marginBottom: 16 },
+  toggleButton: { flex: 1, paddingVertical: 12, alignItems: 'center', borderRadius: 6 },
+  toggleActive: { backgroundColor: '#FFFFFF', shadowColor: '#000', shadowOpacity: 0.1, shadowRadius: 4, elevation: 2 },
+  toggleText: { fontSize: 15, fontWeight: '600', color: '#757575' },
+  toggleTextActive: { color: '#000000' },
+
+  // --- DASHBOARD STYLES ---
   dashboardContainer: { flex: 1, paddingTop: 40 },
   headerRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 },
   logoutBtn: { backgroundColor: '#EEEEEE', paddingHorizontal: 16, paddingVertical: 8, borderRadius: 20 },
   logoutText: { color: '#000000', fontWeight: '600', fontSize: 14 },
-  
   emergencyBanner: { backgroundColor: '#FAFAFA', borderWidth: 1, borderColor: '#000000', padding: 16, borderRadius: 8, marginBottom: 24, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   emergencyBannerText: { color: '#000000', fontWeight: '700', fontSize: 15 },
   emergencyBannerArrow: { color: '#000000', fontWeight: 'bold', fontSize: 18 },
-
   card: { backgroundColor: '#FFFFFF', padding: 20, borderRadius: 8, marginBottom: 16, borderWidth: 1, borderColor: '#E2E2E2' },
   cardTitle: { fontSize: 18, fontWeight: '700', color: '#000000', marginBottom: 16, paddingBottom: 12, borderBottomWidth: 1, borderBottomColor: '#E2E2E2' },
   label: { fontSize: 13, color: '#545454', marginBottom: 4, textTransform: 'uppercase', letterSpacing: 0.5 },
   value: { fontSize: 16, color: '#000000', fontWeight: '500', marginBottom: 16 },
   valueTextBold: { fontSize: 16, color: '#000000', fontWeight: '700', marginBottom: 16 },
-  
   statusBadge: { alignSelf: 'flex-start', paddingVertical: 6, paddingHorizontal: 12, borderRadius: 4, borderWidth: 1, marginTop: 4 },
   badgePending: { backgroundColor: '#FFFFFF', borderColor: '#000000' },
   badgeBoarded: { backgroundColor: '#000000', borderColor: '#000000' },
@@ -383,18 +458,14 @@ const styles = StyleSheet.create({
   statusText: { fontWeight: '700', fontSize: 12, letterSpacing: 0.5 },
   statusTextDark: { color: '#000000' },
   statusTextLight: { color: '#FFFFFF' },
-
   profileRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   profileColumn: { flex: 1 },
   callButton: { backgroundColor: '#FFFFFF', paddingVertical: 8, paddingHorizontal: 20, borderRadius: 8, borderWidth: 1, borderColor: '#000000' },
   callButtonText: { color: '#000000', fontWeight: '600', fontSize: 14 },
-  
   plateContainer: { backgroundColor: '#EEEEEE', paddingVertical: 8, paddingHorizontal: 12, borderRadius: 4, alignSelf: 'flex-start', marginTop: 4 },
   plateText: { fontSize: 14, fontWeight: '700', color: '#000000', letterSpacing: 1 },
-
   lockedCard: { borderStyle: 'dashed', backgroundColor: '#FAFAFA' },
   lockedText: { fontSize: 14, color: '#545454', lineHeight: 20 },
-
   historyRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: '#E2E2E2' },
   historyLeft: { flex: 1 },
   historyRoute: { fontSize: 15, fontWeight: '600', color: '#000000' },
